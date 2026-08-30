@@ -1,0 +1,53 @@
+# =============================================================================
+# Meta-labeling model configuration (used from Phase 3 onward).
+# Included in Phase 1 so the config schema is stable early; nothing reads the
+# ML-specific keys yet.
+# =============================================================================
+
+# One meta-model per primary strategy (simplest / most interpretable) vs. a
+# single unified model with strategy_id as a feature. Structured so this can be
+# flipped later without code changes.
+mode: per_strategy          # per_strategy | unified
+
+# --- Triple-barrier labeling defaults (overridable per strategy) -------------
+labeling:
+  profit_take_atr: 2.0      # PT barrier = entry +/- (mult * ATR)
+  stop_loss_atr: 1.5        # SL barrier
+  max_holding_bars: 24      # vertical (time) barrier, in base-timeframe bars
+  atr_window: 14
+
+# --- Model ------------------------------------------------------------------
+model:
+  type: lightgbm            # lightgbm | xgboost
+  params:
+    n_estimators: 400
+    learning_rate: 0.03
+    max_depth: 5
+    subsample: 0.8
+    colsample_bytree: 0.8
+  calibration: isotonic     # isotonic | sigmoid(Platt) | none
+
+# --- Validation: purged + embargoed walk-forward (NEVER random split) --------
+validation:
+  n_splits: 6
+  embargo_bars: 24          # buffer after each test fold; >= max_holding_bars
+  purge: true               # drop train samples whose label window overlaps test
+
+# --- Decision / sizing -------------------------------------------------------
+decision:
+  threshold: 0.5            # tune on validation rather than trusting this default
+  optimize_threshold: true
+  size_by_probability: true
+  # Scale each strategy's position by its current causal risk-parity weight
+  # (from backtesting.portfolio) so live paper sizing matches the deployable
+  # blend rather than sizing every strategy flat. Neutral (1.0x) when weights
+  # aren't available. See execution/signal_router.py:_rp_mult.
+  size_by_risk_parity: true
+  min_size_usd: 100
+  max_size_usd: 1000        # hard-capped again by system.yaml risk limits
+
+# --- Retraining --------------------------------------------------------------
+retraining:
+  schedule_days: 7          # rolling retrain cadence
+  drift_trigger: true       # also retrain if live perf drifts from backtest
+  drift_threshold_pct: 20

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantalgo"
+version = "0.1.0"
+description = "Crypto meta-labeling trading system (personal, locally-run)"
+requires-python = ">=3.11"
+readme = "README.md"
+
+# Install editable so `import common`, `import data`, `import meta_labeling` work
+# from anywhere: `pip install -e .`
+[tool.setuptools]
+packages = [
+    "common",
+    "data",
+    "data.ingestion",
+    "data.storage",
+    "strategies",
+    "meta_labeling",
+    "backtesting",
+    "execution",
+    "monitoring",
+    "backend",
+    "backend.api",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,160 @@
+/* ============================================================================
+   QuantAlgo Terminal — dark trading-terminal UI.
+   Direction: cold near-black graphite, hairline panels, tabular monospace
+   numerals. Green/red are RESERVED for P&L semantics only. Amber (#E8B24C) is
+   the signature accent (financial-terminal heritage), used for the meta layer
+   and interactive state — never for arbitrary decoration.
+   ============================================================================ */
+:root {
+  --bg:       #0A0C10;
+  --panel:    #12151C;
+  --panel-2:  #161A23;
+  --line:     #232A36;
+  --line-soft:#1A1F28;
+  --txt:      #E6E9EF;
+  --txt-dim:  #7E8896;
+  --txt-faint:#4C545F;
+  --amber:    #E8B24C;
+  --amber-dim:rgba(232,178,76,0.14);
+  --pos:      #3DD68C;
+  --neg:      #FF5D5D;
+  --cyan:     #5BC8E8;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--mono);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+.num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
+.amber { color: var(--amber); }
+.dim { color: var(--txt-dim); }
+
+/* micro-label / eyebrow */
+.eyebrow {
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--txt-dim); font-family: var(--mono);
+}
+
+/* ---- shell -------------------------------------------------------------- */
+.app { display: grid; grid-template-columns: 210px 1fr; grid-template-rows: 48px 1fr; height: 100vh; }
+
+.topbar {
+  grid-column: 1 / 3; display: flex; align-items: center; gap: 24px;
+  border-bottom: 1px solid var(--line); padding: 0 20px; background: var(--panel);
+}
+.wordmark { font-weight: 700; letter-spacing: 0.14em; color: var(--amber); font-size: 14px; }
+.wordmark span { color: var(--txt-faint); font-weight: 400; }
+.topstat { display: flex; flex-direction: column; line-height: 1.25; }
+.topstat .k { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--txt-faint); }
+.topstat .v { font-size: 12px; }
+.topbar .spacer { flex: 1; }
+
+.livedot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 7px; }
+.livedot.ok       { background: var(--pos);  box-shadow: 0 0 8px var(--pos); animation: pulse 2.4s infinite; }
+.livedot.warning  { background: var(--amber);box-shadow: 0 0 8px var(--amber); }
+.livedot.critical { background: var(--neg);  box-shadow: 0 0 8px var(--neg); animation: pulse 1.1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+@media (prefers-reduced-motion: reduce) { .livedot { animation: none !important; } }
+
+/* ---- nav ---------------------------------------------------------------- */
+.nav { border-right: 1px solid var(--line); background: var(--panel); padding: 14px 0; }
+.nav a {
+  display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+  color: var(--txt-dim); text-decoration: none; font-size: 11px; letter-spacing: 0.08em;
+  text-transform: uppercase; border-left: 2px solid transparent; cursor: pointer;
+}
+.nav a .idx { color: var(--txt-faint); font-size: 10px; }
+.nav a:hover { color: var(--txt); background: var(--panel-2); }
+.nav a.active { color: var(--amber); border-left-color: var(--amber); background: var(--panel-2); }
+
+/* ---- main --------------------------------------------------------------- */
+.main { overflow-y: auto; padding: 22px 26px 60px; }
+.view { display: none; }
+.view.active { display: block; }
+.view-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
+.view-head h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; margin: 0; }
+.view-head .sub { color: var(--txt-dim); font-size: 11px; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 16px; }
+.panel + .panel { margin-top: 14px; }
+.panel-title { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--txt-dim); margin: 0 0 12px; }
+
+.grid { display: grid; gap: 14px; }
+.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.cols-2 { grid-template-columns: 1.6fr 1fr; }
+@media (max-width: 1100px){ .cols-4{grid-template-columns:repeat(2,1fr)} .cols-2,.cols-3{grid-template-columns:1fr} }
+
+/* stat tile */
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 14px 16px; }
+.tile .k { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--txt-dim); }
+.tile .v { font-size: 26px; margin-top: 6px; letter-spacing: -0.01em; }
+.tile .d { font-size: 11px; margin-top: 4px; color: var(--txt-dim); }
+
+/* comparison chip RAW vs META legend */
+.legend { display: flex; gap: 18px; align-items: center; }
+.legend .item { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--txt-dim); }
+.swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.swatch.raw { background: var(--txt-faint); }
+.swatch.meta { background: var(--amber); }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: right; font-weight: 500; color: var(--txt-dim); font-size: 10px; letter-spacing: 0.08em;
+     text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); }
+tr:hover td { background: var(--panel-2); }
+td.mono { font-variant-numeric: tabular-nums; }
+.tag { font-size: 10px; padding: 2px 7px; border-radius: 3px; border: 1px solid var(--line);
+       color: var(--txt-dim); letter-spacing: 0.06em; text-transform: uppercase; }
+.tag.long  { color: var(--pos); border-color: rgba(61,214,140,0.4); }
+.tag.short { color: var(--neg); border-color: rgba(255,93,93,0.4); }
+.tag.take  { color: var(--amber); border-color: rgba(232,178,76,0.4); }
+
+/* meta-edge callout (signature secondary motif) */
+.edge { display: inline-flex; align-items: baseline; gap: 8px; padding: 3px 10px;
+        border: 1px solid rgba(232,178,76,0.35); border-radius: 3px; background: var(--amber-dim); }
+.edge .lbl { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); }
+
+.chart-box { width: 100%; }
+svg.chart { display: block; width: 100%; }
+svg { display: block; width: 100%; }
+.axis { fill: var(--txt-faint); font-size: 10px; font-family: var(--mono); }
+.gridline { stroke: var(--line-soft); stroke-width: 1; }
+
+.chips { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.chip { font-size: 11px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 3px;
+        color: var(--txt-dim); cursor: pointer; background: var(--panel); }
+.chip:hover { color: var(--txt); }
+.chip.active { color: var(--amber); border-color: rgba(232,178,76,0.5); }
+
+.loading { color: var(--txt-faint); font-size: 12px; padding: 30px; text-align: center; }
+
+/* scheduler control */
+.btn { font-size: 11px; padding: 7px 16px; border-radius: 3px; cursor: pointer;
+       background: var(--panel-2); color: var(--txt); border: 1px solid var(--line);
+       letter-spacing: 0.05em; text-transform: uppercase; }
+.btn:hover { border-color: var(--txt-dim); }
+.btn.primary { border-color: rgba(61,214,140,0.5); color: var(--pos); }
+.btn.warn { border-color: rgba(232,178,76,0.5); color: var(--amber); }
+.btn.danger { border-color: rgba(255,93,93,0.5); color: var(--neg); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.state-pill { font-size: 11px; padding: 3px 10px; border-radius: 3px; text-transform: uppercase;
+              letter-spacing: 0.08em; border: 1px solid var(--line); }
+.state-running { color: var(--pos); border-color: rgba(61,214,140,0.5); }
+.state-paused  { color: var(--amber); border-color: rgba(232,178,76,0.5); }
+.state-stopped { color: var(--neg); border-color: rgba(255,93,93,0.5); }
+.bar-row { display: grid; grid-template-columns: 190px 1fr 54px; align-items: center; gap: 10px; margin: 5px 0; font-size: 11px; }
+.bar-track { height: 12px; background: var(--line-soft); border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--amber); }

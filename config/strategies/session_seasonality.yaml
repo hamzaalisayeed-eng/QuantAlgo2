@@ -1,0 +1,27 @@
+# Strategy 9 - Long-only Intraday Time-of-Day Seasonality.
+# Buy a documented strong UTC window (default 21:00) and hold ~2h via the vertical
+# barrier. The edge is the clock, not price -> fires ~daily per symbol (highest
+# verification volume) and is orthogonal to every price-based strategy.
+id: session_seasonality
+# DISABLED 2026-08-09: backtested META -82.0% / Sharpe -2.95 net of 0.30% cost.
+# The 2h time-of-day edge (+0.01%/trade naive) is an order of magnitude below the
+# cost hurdle -- fires the most (9,318 signals) but loses the most. Not viable at
+# 1h/2h holds; would need near-zero (maker) costs. See docs/STRATEGY_RESEARCH.md.
+enabled: false
+# Meta ON: the raw 2h edge is thin vs the 0.30% round-trip cost, so let the
+# meta-model take only favorable days/symbols (calendar + regime context).
+use_meta: true
+symbols: [BTC, ETH, SOL, XRP, DOGE]
+timeframe: 1h
+
+params:
+  entry_hour: 21      # UTC hour to buy (21:00->23:00 UTC is the strongest window)
+  atr_window: 14
+  ret_window: 24      # trailing-return regime feature (1 day)
+
+# Time-dominant: wide PT/SL so the 2-bar vertical barrier is the exit, matching
+# the "buy 21:00, sell 23:00 UTC" hold.
+labeling:
+  profit_take_atr: 6.0
+  stop_loss_atr: 6.0
+  max_holding_bars: 2

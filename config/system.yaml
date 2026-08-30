@@ -1,0 +1,102 @@
+# =============================================================================
+# System-wide configuration: universe, data source, storage, risk, execution.
+# Strategy params live in config/strategies/*.yaml; meta-model in meta_model.yaml.
+# =============================================================================
+
+# --- Market data source ------------------------------------------------------
+# We use ccxt as an abstraction layer so the exchange can be swapped here without
+# touching ingestion code. Default = binanceus: US-legal and, unlike Kraken
+# (~720-candle cap), it supports deep `since`-based OHLCV pagination for backfill.
+# Alternatives that also paginate: `coinbase` (Advanced Trade), `kraken` (recent
+# history only). No API key needed for public OHLCV.
+data:
+  exchange: binanceus
+  quote: USDT               # quote currency appended to each base symbol
+  timeframe: 1h             # base bar resolution for storage + strategies
+  # Trading universe (base assets). BNB is NOT listed on US venues (binanceus /
+  # Kraken / Coinbase), so it was substituted with DOGE to keep 5 liquid majors.
+  # Edit this list to change the universe; ingestion + dashboard are data-driven.
+  universe:
+    - BTC
+    - ETH
+    - SOL
+    - XRP
+    - DOGE
+  backfill_start: "2021-01-01T00:00:00Z"   # how far back to pull on first backfill
+  rate_limit_ms: 1200                        # extra pause between paginated requests
+
+# --- Local storage -----------------------------------------------------------
+# SQLite is sufficient for a single-user personal system. Postgres is the natural
+# upgrade path (see data/storage/db.py notes) if this ever goes multi-process /
+# concurrent-writer or the OHLCV table grows past comfortable single-file sizes.
+database:
+  path: data/storage/quantalgo.db
+
+# --- Risk limits (enforced in Phase 5 execution.risk_manager) ----------------
+risk:
+  max_position_size_usd: 1000
+  max_concurrent_positions: 5
+  max_daily_drawdown_pct: 5.0        # kill-switch trigger
+  per_strategy_exposure_usd: 2000
+
+# --- Execution ---------------------------------------------------------------
+execution:
+  mode: paper                        # paper | live  -- live is gated in Phase 5,
+                                     # NEVER flips to real orders without a separate
+                                     # explicit confirmation step (see brief §12).
+  # Long-only: drop every short (side=-1) signal before it is scored/traded, and
+  # exclude shorts from all backtest/dashboard numbers so they match what is
+  # actually tradeable. SPOT crypto (binanceus) cannot short without margin/
+  # futures, so this is the realistic default. Set false only if trading a venue/
+  # instrument that supports shorting. See execution/signal_router.py + backtesting.
+  long_only: true
+  starting_equity_usd: 10000
+  # Transaction costs applied to every trade (per side, in basis points; 1 bp =
+  # 0.01%). Round-trip cost = 2 * (taker_fee_bps + slippage_bps). Defaults are
+  # representative of crypto retail market orders on liquid majors. At these HF
+  # signal rates costs are material, not a rounding error -- see the cost-adjusted
+  # backtest. Set both to 0 to reproduce the earlier cost-free (unrealistic) run.
+  costs:
+    taker_fee_bps: 10                  # exchange taker fee per fill (market order)
+    maker_fee_bps: 2                   # limit-order fee per fill (lower; some venues rebate)
+    slippage_bps: 5                    # market-order slippage estimate per fill
+  # Execution fill model. taker = market orders at the signal bar (current, simplest).
+  # maker = post a limit at the signal price; it only fills if price returns to it
+  # within `maker_fill_window` bars (else the signal is MISSED -- this models the
+  # adverse selection that makes maker cheaper-but-not-free). A maker round trip
+  # costs maker_fee (entry) + taker_fee + slippage (exit) instead of 2x taker.
+  fill_mode: taker                     # taker | maker
+  maker_fill_window: 3                 # bars a resting maker limit waits before cancel
+
+# --- Portfolio combiner (strategy-level blend) -------------------------------
+# How the deployable portfolio weights the strategies (causal, rebalanced).
+#   inverse_vol   = classic risk parity. Best on the trend trio ALONE (Sharpe
+#                   ~1.16), but it only sees volatility, so it over-weights a
+#                   calm-but-unprofitable stream.
+#   sharpe_shrink = shrinkage blend of positive-trailing-Sharpe and inverse-vol,
+#                   so a weak low-vol strategy (e.g. dip_buyer) isn't over-weighted
+#                   just for being calm. Enables the 4th strategy to be carried
+#                   without burying the blend. `blend`: 0 == inverse_vol, 1 == pure
+#                   Sharpe (noisy/concentrated); 0.5 is the robust middle.
+# To revert to the trend-trio deployment: set combiner=inverse_vol AND disable
+# dip_buyer (config/strategies/dip_buyer.yaml enabled: false).
+portfolio:
+  combiner: inverse_vol              # inverse_vol | sharpe_shrink
+  blend: 0.5                         # sharpe_shrink only
+  lookback: 90                       # trailing window (days) for vol/Sharpe
+  rebalance: 21                      # rebalance cadence (days)
+
+# --- Monitoring / health checks ----------------------------------------------
+monitoring:
+  # "Missing bars" alerts flag a live-feed gap, not permanent historical holes:
+  # only the last N bars are inspected, and up to `tolerance` gaps are ignored.
+  missing_bars_lookback: 48          # bars (1h => last 2 days)
+  missing_bars_tolerance: 3          # allow a few (venue hiccups) before alerting
+
+# --- Notifications (Phase 6) -------------------------------------------------
+notifications:
+  channel: discord                   # webhook URL supplied via DISCORD_WEBHOOK_URL
+  min_severity: info                 # info | warning | critical
+  # Suppress identical repeat alerts within this window. MUST exceed the health
+  # interval (~20m) or a persistent warning re-notifies every cycle.
+  dedupe_minutes: 60

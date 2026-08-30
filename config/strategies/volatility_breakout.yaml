@@ -1,0 +1,29 @@
+# Strategy 2.1 - Volatility Breakout with dynamic CUSUM event sampling.
+# Emits noisy, high-frequency directional signals; the meta-model decides bet/no-bet.
+id: volatility_breakout
+# DISABLED 2026-07-28: gross edge (~0.21%/trade) below the ~0.30% round-trip cost
+# hurdle; net -41.6% even retuned, and the meta-model does not improve it. Module
+# kept for future revival (e.g. wider barriers / maker-fee execution). Flip to true
+# to re-include.
+enabled: false
+symbols: [BTC, ETH, SOL, XRP, DOGE]   # subset of system universe; [] = all
+timeframe: 1h
+
+params:
+  # CUSUM event filter: threshold scales to rolling realized volatility so we
+  # sample more events in high-vol regimes and fewer in quiet ones.
+  cusum:
+    vol_window: 50           # bars for the rolling vol estimate (EWMA of sq returns)
+    threshold_mult: 3.0      # RAISED (was 1.0): far fewer, higher-conviction events
+  # Breakout test on a CUSUM-triggered bar.
+  breakout:
+    atr_window: 14
+    band_mult: 3.0           # RAISED (was 2.0): only decisive breakouts
+    range_window: 20         # consolidation window for the reference mean/range
+
+# Per-strategy triple-barrier overrides (fall back to meta_model.yaml if omitted).
+# WIDENED so each trade's target dwarfs the ~0.30% round-trip cost (was 2.5/1.5/24).
+labeling:
+  profit_take_atr: 4.0
+  stop_loss_atr: 2.0
+  max_holding_bars: 48

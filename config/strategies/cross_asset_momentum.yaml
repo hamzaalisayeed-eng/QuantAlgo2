@@ -1,0 +1,21 @@
+# Strategy 2.2 - Cross-Asset Momentum & Trend Following.
+# Ranks/z-scores returns per-asset and vs. a cross-asset composite (BTC beta or
+# equal-weighted basket). Signal side = dominant trend when lookbacks agree.
+id: cross_asset_momentum
+enabled: true
+use_meta: true            # meta-labeling improves this strategy (see backtest)
+symbols: [BTC, ETH, SOL, XRP, DOGE]
+timeframe: 1h
+
+params:
+  lookbacks: [12, 48, 168]     # short / medium / long, in bars (1h => 12h/2d/1w)
+  composite: equal_weight      # equal_weight | btc_beta
+  agreement_rule: unanimous    # RAISED (was majority): all lookbacks must agree
+  zscore_window: 168           # window to normalize momentum into a z-score
+  min_abs_zscore: 1.5          # RAISED (was 0.5): only strong momentum
+
+# WIDENED (was 3.0/2.0/48): bigger edge per trade vs fixed cost.
+labeling:
+  profit_take_atr: 4.5
+  stop_loss_atr: 2.5
+  max_holding_bars: 72

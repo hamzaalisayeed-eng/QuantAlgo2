@@ -1,0 +1,23 @@
+# Strategy 4 - Cross-Sectional Relative Strength (rotation).
+# Long the strongest / short the weakest of the basket, rebalanced weekly.
+# Low frequency by design (fires only at rebalance points) to clear costs.
+id: cross_sectional_rs
+enabled: true
+use_meta: true            # meta-labeling strongly improves this strategy
+symbols: [BTC, ETH, SOL, XRP, DOGE]
+timeframe: 1h
+
+params:
+  lookback: 168          # ranking window in bars (1h => 1 week)
+  rebalance_bars: 168    # rebalance cadence (weekly)
+  top_k: 1               # go long the top-K assets
+  bottom_k: 1            # go short the bottom-K assets
+  min_dispersion: 0.0    # optional: skip rebalances with tiny cross-sectional spread
+
+# RS edge is a slow ~1-week drift, so use TIME-DOMINANT exits: very wide price
+# barriers that rarely bind, letting the vertical (rebalance-horizon) barrier drive
+# the outcome. Tight ATR stops here would exit good rotations prematurely.
+labeling:
+  profit_take_atr: 12.0
+  stop_loss_atr: 12.0
+  max_holding_bars: 168

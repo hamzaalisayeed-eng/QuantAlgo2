@@ -1,0 +1,29 @@
+# Strategy 7 - Long-only Bollinger + RSI Mean-Reversion Bounce.
+# Buy oversold pullbacks: close BELOW the lower band AND RSI oversold. Fires in
+# the choppy/down tapes where the trend roster goes silent or short. Wide PT
+# captures the reversion; meta-labeling HELPS mean-reversion, so it trades through
+# the meta gate (use_meta: true).
+id: bb_rsi_reversion
+# DISABLED 2026-08-09: backtested META -3.2% / Sharpe -0.13 net of 0.30% cost
+# (best of the 4 research candidates but still negative; naive +0.84%/trade was
+# DOGE-concentrated and collapsed under triple-barrier exits + cost). Kept for a
+# retune: retest at 4h (bigger bounces vs fixed cost) + deeper oversold. See
+# docs/STRATEGY_RESEARCH.md.
+enabled: false
+use_meta: true
+symbols: [BTC, ETH, SOL, XRP, DOGE]
+timeframe: 1h
+
+params:
+  bb_window: 20          # Bollinger SMA window
+  bb_num_std: 2.0        # band width in standard deviations
+  rsi_window: 14
+  rsi_oversold: 25.0     # deep oversold: only high-conviction bounces (beats cost)
+  atr_window: 14
+
+# Mean-reversion profile: wider profit-take than stop to capture the bounce back
+# to the mean, moderate hold.
+labeling:
+  profit_take_atr: 4.0
+  stop_loss_atr: 2.0
+  max_holding_bars: 48

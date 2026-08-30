@@ -1,0 +1,57 @@
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Local data & databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+*.db-journal
+data/storage/*.db
+data/storage/*.sqlite*
+*.parquet
+*.csv
+
+# Model artifacts / registry
+models/
+artifacts/
+*.pkl
+*.joblib
+*.txt.model
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node / frontend
+node_modules/
+.next/
+frontend/dist/
+frontend/build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Claude Code local settings (machine-specific permissions)
+.claude/settings.local.json
+
+# Logs
+logs/
+*.log

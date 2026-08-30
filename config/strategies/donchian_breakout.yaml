@@ -1,0 +1,21 @@
+# Strategy 5 - Donchian Channel Trend Breakout (CTA / turtle logic).
+# Enter on breakouts of the prior N-bar price channel. Low frequency; wide
+# profit-take vs tighter stop = "let winners run, cut losers".
+id: donchian_breakout
+enabled: true
+# Trade RAW (no meta filter). Meta-labeling filters out the rare large winners a
+# trend-follower depends on -- validated: META -16.6% vs RAW +56.3% net of costs.
+use_meta: false
+symbols: [BTC, ETH, SOL, XRP, DOGE]
+timeframe: 1h
+
+params:
+  channel_window: 240    # prior-N-bar channel (1h => 10 days): fewer, more significant breakouts
+  atr_window: 14
+
+# Trend profile: let winners run (wide PT), give the trend room (wider SL than
+# before), hold longer. The prior 96/6/2.5 setup traded too often and stopped out.
+labeling:
+  profit_take_atr: 8.0
+  stop_loss_atr: 4.0
+  max_holding_bars: 120

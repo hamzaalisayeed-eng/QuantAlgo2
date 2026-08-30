@@ -1,0 +1,20 @@
+# --- Phase 1: Foundation (data + config + storage) ---------------------------
+ccxt>=4.4.0            # unified multi-exchange market-data API (US-friendly venues)
+PyYAML>=6.0            # config files
+python-dotenv>=1.0     # load .env secrets
+pandas>=2.2            # OHLCV frames, feature engineering
+numpy>=1.26
+
+# --- Phase 3+: Meta-labeling / ML (verified working on py3.14) ---------------
+lightgbm>=4.7
+scikit-learn>=1.9
+shap>=0.52          # pulls numba/llvmlite; caps numpy at <2.5 on py3.14
+
+# --- Phase 7: API/backend (frontend is a served no-build single-page app) ----
+fastapi>=0.110
+uvicorn[standard]>=0.29
+httpx>=0.27            # FastAPI TestClient
+apscheduler>=3.10     # scheduler runtime (scripts/run_scheduler.py)
+
+# --- Dev ---------------------------------------------------------------------
+pytest>=8.0

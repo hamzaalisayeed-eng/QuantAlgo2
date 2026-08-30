@@ -1,0 +1,32 @@
+<!-- QuantAlgo Terminal — single-page dashboard. Served by backend/api/app.py.
+     No build step, no external requests: styles + charts are local/inline. -->
+<link rel="stylesheet" href="/static/styles.css">
+<div class="app">
+  <header class="topbar">
+    <div class="wordmark">QUANT<span>·</span>ALGO</div>
+    <div class="topstat"><span class="k">Session P&amp;L (meta)</span><span class="v num" id="tb-pnl">—</span></div>
+    <div class="topstat"><span class="k">Sharpe</span><span class="v num" id="tb-sharpe">—</span></div>
+    <div class="topstat"><span class="k">Data</span><span class="v" id="tb-data">—</span></div>
+    <div class="spacer"></div>
+    <div class="topstat"><span class="k">System</span><span class="v"><span class="livedot ok" id="tb-dot"></span><span id="tb-status">connecting</span></span></div>
+    <div class="topstat"><span class="k">Trading</span><span class="v" id="tb-sched">—</span></div>
+    <div class="topstat"><span class="k">UTC</span><span class="v num" id="tb-clock">—</span></div>
+  </header>
+
+  <nav class="nav" id="nav">
+    <a data-view="overview" class="active"><span class="idx">01</span> Overview</a>
+    <a data-view="strategies"><span class="idx">02</span> Strategies</a>
+    <a data-view="meta"><span class="idx">03</span> Meta-Model</a>
+    <a data-view="trades"><span class="idx">04</span> Trade Log</a>
+    <a data-view="system"><span class="idx">05</span> System</a>
+  </nav>
+
+  <main class="main">
+    <section class="view active" id="view-overview"><div class="loading">Loading…</div></section>
+    <section class="view" id="view-strategies"><div class="loading">Loading…</div></section>
+    <section class="view" id="view-meta"><div class="loading">Loading…</div></section>
+    <section class="view" id="view-trades"><div class="loading">Loading…</div></section>
+    <section class="view" id="view-system"><div class="loading">Loading…</div></section>
+  </main>
+</div>
+<script src="/static/app.js"></script>

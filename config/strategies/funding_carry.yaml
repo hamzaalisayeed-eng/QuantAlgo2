@@ -1,0 +1,28 @@
+# Strategy 11 - Long-only Funding-Rate Contrarian (non-price edge).
+# Buy when perp funding is deeply NEGATIVE (shorts crowded / paying longs) vs its
+# recent history -> short-squeeze / mean-reversion bounce up. Low frequency; the
+# only actionable long-only spot signal in funding. Funding is pulled from a perp
+# venue (OKX) via scripts/backfill_funding.py and merged onto OHLCV causally.
+id: funding_carry
+# DISABLED 2026-08-09: backtested META -23.6% / Sharpe -1.02 net of 0.30% cost.
+# A selectivity x barrier sweep (z 1.0..3.0) never cleared cost -- gross edge tops
+# out ~+0.13%/trade (weak even at 0 cost; meta AUC 0.521). The long-only funding-
+# contrarian signal has no tradeable edge here. The funding DATA PIPELINE
+# (Hyperliquid, 3.2yr hourly, causal merge) is kept + reusable for other funding
+# formulations. See docs/STRATEGY_RESEARCH.md.
+enabled: false
+use_meta: true
+symbols: [BTC, ETH, SOL, XRP, DOGE]
+timeframe: 1h
+
+params:
+  zscore_window: 168    # trailing window (bars) for the funding z-score (~1 week)
+  z_threshold: 1.0      # long only when funding z < -this (unusually negative)
+  pct_window: 720       # ~30d window for the funding percentile context
+  atr_window: 14
+
+# Bounce profile: capture the reversion (wider PT), tighter stop, ~2-day hold.
+labeling:
+  profit_take_atr: 5.0
+  stop_loss_atr: 3.0
+  max_holding_bars: 48

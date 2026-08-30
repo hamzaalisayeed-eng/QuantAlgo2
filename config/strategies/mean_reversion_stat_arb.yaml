@@ -1,0 +1,25 @@
+# Strategy 2.3 - Mean-Reversion / Stat-Arb (Bollinger Band + RSI exhaustion).
+# Fades band breaches confirmed by RSI extremes. Signal side = reversion direction.
+id: mean_reversion_stat_arb
+# DISABLED 2026-07-28: unprofitable net of costs even retuned (META -12%, AUC 0.40
+# < 0.5 -> meta actively harmful, only ~190 signals). Module kept for future
+# revival; flip to true to re-include. Registry/pipeline/dashboard drop it while false.
+enabled: false
+symbols: [BTC, ETH, SOL, XRP, DOGE]
+timeframe: 1h
+
+params:
+  bollinger:
+    window: 20
+    num_std: 2.5               # RAISED (was 2.0): only stretched extremes
+  rsi:
+    window: 14
+    overbought: 80             # RAISED (was 70): deeper exhaustion
+    oversold: 20               # LOWERED (was 30)
+  min_bars_outside_band: 3     # RAISED (was 1): sustained dislocation
+
+# WIDENED (was 1.5/1.5/12): target must clear the ~0.30% round-trip cost.
+labeling:
+  profit_take_atr: 3.0
+  stop_loss_atr: 2.0
+  max_holding_bars: 24

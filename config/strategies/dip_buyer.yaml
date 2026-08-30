@@ -1,0 +1,38 @@
+# Strategy 6 - Long-only Mean-Reversion Dip Buyer.
+# Buy oversold pullbacks WITHIN an uptrend (price above a long MA + RSI oversold).
+# Intended as the anti-trend diversifier for a trend-heavy roster (genuinely
+# uncorrelated: ~0.01-0.16 daily to the other three).
+#
+# DISABLED - did not earn a slot even with a return-aware combiner (tested
+# 2026-08-03). Standalone it is only marginally positive net of 0.30% cost
+# (META +2.0%/Sh 0.13) and the meta gate can't improve it (OOS AUC 0.49). The
+# `sharpe_shrink` combiner fixed the over-weighting (73%->36%) but the 4-strategy
+# portfolio still HALVES the deployed return: production risk_parity_portfolio
+# 3-strat inverse_vol 49.0%/Sh 1.30 -> 4-strat sharpe_shrink 25.8%/Sh 0.88 (only
+# DD improves, -7.3%->-5.9%). Its edge is too weak for diversification to pay.
+# Code/config/model kept for revisiting with a STRONGER dip edge (daily/4h TF where
+# bounces dwarf cost, or a higher-win-rate confirmation). To deploy anyway: set
+# enabled:true AND system.yaml portfolio.combiner=sharpe_shrink.
+id: dip_buyer
+enabled: false
+use_meta: true
+symbols: [BTC, ETH, SOL, XRP, DOGE]
+timeframe: 1h
+
+params:
+  trend_window: 200        # long MA (1h => ~8 days): defines "uptrend"
+  rsi_window: 14
+  rsi_oversold: 30.0       # deeper dip => rarer, bigger expected bounce
+  high_window: 48          # bars back for pullback-depth context
+  atr_window: 14
+  min_above_ma_pct: 0.0    # optional cushion above the MA before buying the dip
+
+# Bounce profile tuned to beat the 0.30% round-trip cost: a WIDE profit-take so a
+# winning bounce is several ATRs (edge >> cost), a tighter stop, and a longer hold
+# to give the reversion time. Thesis: fewer, higher-conviction dips with a big
+# target, then let the meta gate filter the ones that won't bounce.
+labeling:
+  profit_take_atr: 4.0
+  stop_loss_atr: 2.5
+  max_holding_bars: 72
+  atr_window: 14

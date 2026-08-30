@@ -1,0 +1,30 @@
+# Strategy 8 - Long-only Bollinger Squeeze Breakout + Volume Confirmation.
+# A volatility squeeze (compressed bandwidth) precedes expansion; enter long on a
+# volume-confirmed close ABOVE the upper band. Fires earlier/more often than the
+# 10-day Donchian. Trades RAW (use_meta: false) -- meta hurts trend-following
+# breakout entries (validated on donchian).
+id: squeeze_breakout
+# DISABLED 2026-08-09: backtested RAW -50.1% / Sharpe -0.49 net of 0.30% cost
+# (naive +1.12%/trade collapsed to -0.24%/trade under triple-barrier + cost;
+# cost-dominated). Kept for possible retune. See docs/STRATEGY_RESEARCH.md.
+enabled: false
+use_meta: false
+symbols: [BTC, ETH, SOL, XRP, DOGE]
+timeframe: 1h
+
+params:
+  bb_window: 20
+  bb_num_std: 2.0
+  bandwidth_window: 168   # trailing window for the bandwidth percentile (1h => ~7d)
+  squeeze_window: 24      # a squeeze within the prior N bars qualifies the breakout
+  squeeze_pct: 0.25       # bandwidth pctile below this = "squeezed"
+  vol_window: 20          # volume moving-average window
+  vol_mult: 1.2           # breakout volume must exceed this * the 20-bar avg
+  atr_window: 14
+
+# Trend/breakout profile: let winners run (wide PT), give room (wider SL), hold
+# longer -- same shape as donchian.
+labeling:
+  profit_take_atr: 8.0
+  stop_loss_atr: 4.0
+  max_holding_bars: 120

@@ -1,0 +1,25 @@
+# Strategy 10 - Long-only Intraday Time-Series Momentum (session momentum).
+# Go long when short-session momentum turns positive, strong (z>min_z) and volume-
+# confirmed. Documented for BTC; diversifies the roster's horizon (multi-day
+# momentum vs intraday here). Higher frequency -> more trades.
+id: intraday_tsm
+# DISABLED 2026-08-09: backtested META -31.2% / Sharpe -1.08 net of 0.30% cost
+# (+0.12%/trade naive < cost hurdle; meta helps a lot, +1.49 Sharpe vs raw, but
+# can't reach positive). Not viable at 1h. See docs/STRATEGY_RESEARCH.md.
+enabled: false
+use_meta: true
+symbols: [BTC, ETH, SOL, XRP, DOGE]
+timeframe: 1h
+
+params:
+  mom_lookback: 6       # session-return horizon (bars)
+  zscore_window: 168    # trailing window for the momentum z-score (1 week)
+  min_z: 1.0            # only strong positive momentum fires
+  vol_window: 20        # volume moving-average window
+  vol_mult: 1.0         # require volume > vol_mult * MA (participation)
+  atr_window: 14
+
+labeling:
+  profit_take_atr: 3.0
+  stop_loss_atr: 2.0
+  max_holding_bars: 6
