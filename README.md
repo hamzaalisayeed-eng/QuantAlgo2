@@ -1,4 +1,4 @@
-# QuantAlgo — A Crypto Meta-Labeling Trading System
+# ML-Algo — A Crypto Meta-Labeling Trading System
 
 > ⚠️ **Experimental & educational project only.** This was built strictly to
 > learn and experiment with **meta-labeling**, rule-based trading strategies, and
